@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskpod site designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain contact sheet, quiet so the four designs speak.
+   IDEA: a designer's pin-up wall of four boards.
+   PICTURE: four large cards, each a swatch strip of its concept.
+   COLOUR and TYPE: white / near-black, Inter, each card carries its own palette.
+   LAYOUT: two-by-two grid, one column below 700px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#eee);--mute:light-dark(#5b5b5b,#a5a5a5);--line:light-dark(#e4e4e4,#2a2a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+p.lead{color:var(--mute);max-width:62ch;margin:0 0 40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+a.card{display:block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px)}
+a.card:focus-visible{outline:3px solid #3b4fd8;outline-offset:3px}
+.sw{height:150px;display:flex}.sw span{flex:1}
+.body{padding:18px 20px 22px}
+.body h2{margin:0 0 6px;font-size:22px}
+.body p{margin:0;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Directions for the Taskpod site</h1>
+<p class="lead">Each one is a full single-page draft with the same content: how a task runs, the two pipelines, Scope, plan-limit pauses, security, install. Pick one, or name the parts you like from each.</p>
+<div class="grid">
+<a class="card" href="e-yard-explainer.html" style="grid-column:1/-1"><div class="sw"><span style="background:#d9481c;flex:2"></span><span style="background:#fff"></span><span style="background:#efece7"></span><span style="background:#2c5d7c"></span><span style="background:#ffcc00;flex:.4"></span></div><div class="body"><h2>E · Yard explainer, with playground</h2><p>B's layout and content, with a yard drawing that follows the real process, D's "A ticket goes in" band, and a playground: queue five sample tickets and watch each one take a different path.</p></div></a>
+<a class="card" href="a-pod-field.html"><div class="sw"><span style="background:#0b1433"></span><span style="background:#3b4fd8"></span><span style="background:#4fc1c6"></span><span style="background:#f7e463"></span><span style="background:#e8452c"></span></div><div class="body"><h2>A · Pod field</h2><p>Dark navy. The hero is a live field of task pods changing state: queued, running, paused, PR opened.</p></div></a>
+<a class="card" href="b-explainer.html"><div class="sw"><span style="background:#e3120b;flex:.4"></span><span style="background:#fff"></span><span style="background:#e3ecf0"></span><span style="background:#2e6f8e"></span><span style="background:#121212"></span></div><div class="body"><h2>B · Explainer</h2><p>Editorial, like a newspaper graphic. One large annotated diagram follows a single ticket to its pull request.</p></div></a>
+<a class="card" href="c-task-page.html"><div class="sw"><span style="background:#1f4fd8;flex:2"></span><span style="background:#fff"></span><span style="background:#c6f432;flex:.5"></span><span style="background:#141414"></span></div><div class="body"><h2>C · The task page</h2><p>Product first. The hero is a mock-up of Taskpod's task page with its log streaming until the PR opens.</p></div></a>
+<a class="card" href="d-container-yard.html"><div class="sw"><span style="background:#d9481c;flex:2"></span><span style="background:#2c5d7c"></span><span style="background:#e9e6e1"></span><span style="background:#ffcc00;flex:.4"></span></div><div class="body"><h2>D · Container yard</h2><p>Illustrated poster. Pods are shipping containers in a fenced yard, and the egress proxy is the gate.</p></div></a>
+</div>
+</main>
+</body>
+</html>

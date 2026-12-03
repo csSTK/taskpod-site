@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskpod — task page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: product-first, terse, honest about limits; the tool speaks through its own screens.
+   IDEA: the page behaves like Taskpod's task page itself; a ticket goes in, a pull request comes out.
+   PICTURE: a full task page mock-up on the cobalt field, its live log streaming to "Pull request opened".
+   COLOUR and TYPE: solid cobalt #1f4fd8 field to the edges, white / near-black app windows, lime #c6f432 accent; Geist + Geist Mono.
+   LAYOUT: headline centred over a wide app window; then alternating text and small mock-ups; install as code; cobalt closing band. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0f1a);--ink:light-dark(#0e1320,#e8ecf5);--mute:light-dark(#566079,#98a2b8);
+  --line:light-dark(#e3e7ef,#222a3a);--panel:light-dark(#f4f6fa,#121827);--win:light-dark(#ffffff,#10141f);
+  --cob:#1f4fd8;--cob2:#1a43ba;--lime:#c6f432;--ok:light-dark(#127a3a,#5fd08a);--warn:light-dark(#8a5a00,#f2b84b);
+  --code:light-dark(#0f1522,#0a0d15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(30px,4vw,46px);font-weight:700;letter-spacing:-.02em}
+h3{font-size:20px;font-weight:600}
+p{margin:.6em 0;max-width:62ch}
+.lead{font-size:19px;color:var(--mute)}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--cob);color:#fff;border-bottom:1px solid #ffffff22}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;text-decoration:none}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--lime);display:grid;place-items:center}
+.logo i::after{content:"";width:8px;height:8px;border-radius:2px;background:var(--cob)}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;opacity:.85}.links a:hover{opacity:1;text-decoration:underline}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn.lime{background:var(--lime);color:#0e1320}
+.btn.ghost{border:1px solid currentColor;background:transparent;color:inherit}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+/* hero */
+.hero{background:var(--cob);color:#fff;padding:clamp(40px,6vw,80px) max(5vw,16px) 0}
+.hero .head{text-align:center;max-width:860px;margin:0 auto}
+.hero .lead{color:#dbe4ff;margin:18px auto 0;max-width:60ch}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.sample{font-size:13px;color:#c9d6ff;text-align:center;margin:28px 0 10px}
+/* app window */
+.win{background:var(--win);color:var(--ink);border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 80px -30px #0a1a5c99,0 2px 0 #ffffff33 inset;overflow:hidden}
+.hero .win{max-width:1080px;margin:0 auto;border-radius:14px 14px 0 0;border-bottom:0}
+.bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px;flex-wrap:wrap}
+.bar b{font-weight:700}.bar .tabs{display:flex;gap:14px;color:var(--mute);flex-wrap:wrap}.bar .tabs .on{color:var(--ink);font-weight:600}
+.bar .me{margin-left:auto;color:var(--mute)}
+.task{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.meta{padding:20px;border-right:1px solid var(--line);display:grid;gap:14px;align-content:start;font-size:14px}
+.meta dt{color:var(--mute);font-size:13px}.meta dd{margin:2px 0 0;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.pill.run{color:var(--cob);border-color:#1f4fd855}
+:root:not([data-theme=light]) .pill.run{color:#8fb0ff}
+.pill.done{color:var(--ok)}.pill.wait{color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.run .dot{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.logp{display:flex;flex-direction:column}
+.logh{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.logh h3{font-size:16px}
+.log{background:var(--code);color:#d6deef;margin:0;padding:16px 20px;font-size:13.5px;line-height:1.7;height:360px;overflow:auto;white-space:pre-wrap}
+.log .t{color:#6f7d99}.log .s{color:var(--lime)}.log .c{color:#8fb0ff}.log .k{color:#5fd08a}
+.prbar{display:flex;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid var(--line);font-size:14px;flex-wrap:wrap;min-height:64px}
+.prbar .pr{font-weight:600;color:var(--cob)}
+:root:not([data-theme=light]) .prbar .pr{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .prbar .pr{color:#8fb0ff}}
+.prbar .note{color:var(--mute);font-size:13px}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.flow div{padding:22px;border-right:1px solid var(--line);position:relative}
+.flow div:last-child{border-right:0}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-7px;top:30px;width:12px;height:12px;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);z-index:1}
+.flow b{display:block;font-size:18px;margin-bottom:6px}.flow span{color:var(--mute);font-size:15px}
+.flow code{font-size:13px}
+/* split rows */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(48px,7vw,96px)}
+.split.rev>:first-child{order:2}
+.mini{font-size:14px}
+.mini .bd{padding:18px}
+.chat{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.msgs{padding:16px;display:grid;gap:10px;border-right:1px solid var(--line);align-content:start}
+.msg{padding:10px 12px;border-radius:10px;background:var(--panel);max-width:92%}
+.msg.me{background:var(--cob);color:#fff;justify-self:end}
+.msg small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.draft{padding:16px;display:grid;gap:8px;align-content:start}
+.draft .f{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.draft .f small{display:block;color:var(--mute);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.btn.pri{background:var(--cob);color:#fff}
+.btn.out{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.q label{display:block;font-weight:600;margin-bottom:6px}
+.q textarea{width:100%;font:16px/1.4 Geist,Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:64px}
+.pipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.card{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--panel)}
+.card pre{background:var(--code);color:#d6deef;border-radius:10px;padding:14px;font-size:13px;margin:14px 0 0}
+/* security */
+.sec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:36px}
+.sec div{background:var(--bg);padding:22px}
+.sec p{color:var(--mute);font-size:15px;margin:.4em 0 0}
+.limit{margin-top:20px;border:1px solid var(--line);border-left:0;border-radius:14px;padding:22px;background:var(--panel)}
+.limit h3{margin-bottom:6px}
+.limit ul{margin:.4em 0 0;padding-left:1.2em;color:var(--mute)}
+/* install */
+.code{position:relative;background:var(--code);color:#d6deef;border-radius:12px;margin-top:14px}
+.code pre{margin:0;padding:18px 20px;font-size:14px;line-height:1.65}
+.code .cp{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #ffffff2a;background:#ffffff12;color:#d6deef;font:13px Geist,sans-serif;cursor:pointer}
+.code .lbl{display:block;padding:12px 20px 0;color:#6f7d99;font-size:13px}
+.code .cm{color:#6f7d99}.code .y{color:#8fb0ff}
+.inst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:30px}
+.notice{margin-top:30px;padding:18px 22px;border-radius:12px;border:1px solid var(--line);font-size:15px}
+.notice b{display:block;margin-bottom:4px}
+/* closing */
+.close{background:var(--cob);color:#fff;text-align:center}
+.close p{margin:16px auto 0;color:#dbe4ff}
+.close .ctas{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-left:auto}
+@media(max-width:860px){.task,.chat{grid-template-columns:1fr}.meta{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr))}.msgs{border-right:0;border-bottom:1px solid var(--line)}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div:nth-child(2){border-right:0}.flow div:nth-child(-n+2){border-bottom:1px solid var(--line)}.flow div::after{display:none}
+  .split,.pipes,.inst{grid-template-columns:1fr}.split.rev>:first-child{order:0}.sec{grid-template-columns:1fr}}
+@media(max-width:600px){.links{display:none}nav .btn{margin-left:auto}.flow{grid-template-columns:1fr}.flow div{border-right:0!important;border-bottom:1px solid var(--line)}.log{height:300px;font-size:12.5px}.meta{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.run .dot{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>taskpod</a>
+  <div class="links"><a href="#how">How it works</a><a href="#pipelines">Pipelines</a><a href="#scope">Scope</a><a href="#security">Security</a><a href="https://github.com/csSTK/taskpod">GitHub</a></div>
+  <a class="btn lime" href="#install">Get started</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="head">
+    <h1>Paste the ticket. Review the pull request.</h1>
+    <p class="lead">Taskpod runs Claude Code against your repository in a throwaway sandbox pod on your own Kubernetes cluster. Every task ends as a branch and a pull request, with your Claude seat behind it.</p>
+    <div class="ctas"><a class="btn lime" href="#install">Install with Helm</a><a class="btn ghost" href="https://github.com/csSTK/taskpod">Source on GitHub</a></div>
+  </div>
+  <p class="sample">The task page, with a sample task</p>
+  <div class="win" role="img" aria-label="Mock-up of a Taskpod task page streaming its log">
+    <div class="bar"><b>taskpod</b><span class="tabs"><span>New task</span><span>Scope</span><span class="on">Tasks</span><span>My token</span></span><span class="me">j.doe</span></div>
+    <div class="task">
+      <dl class="meta">
+        <div><dt>Repository</dt><dd class="mono">acme/billing-api</dd></div>
+        <div><dt>Title</dt><dd>Round VAT per line item, not per invoice</dd></div>
+        <div><dt>Ticket</dt><dd class="mono">BILL-482</dd></div>
+        <div><dt>Pipeline</dt><dd><span class="pill">plain</span></dd></div>
+        <div><dt>Status</dt><dd id="st"><span class="pill run"><span class="dot"></span>Running</span></dd></div>
+        <div><dt>Sandbox</dt><dd>Kata Containers</dd></div>
+      </dl>
+      <div class="logp">
+        <div class="logh"><h3>Live log</h3><span class="mono" style="font-size:13px;color:var(--mute)">pod taskpod-7f3c2</span></div>
+        <pre class="log" id="log" aria-live="off"></pre>
+        <div class="prbar" id="pr"><span class="note">The pull request link appears here when the task is done.</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="how"><div class="wrap">
+  <h2>One ticket, one pod, one pull request.</h2>
+  <p class="lead">You submit a task. The orchestrator creates a Kubernetes Job for it. The sandbox clones, runs Claude Code, commits and pushes a work branch. The orchestrator opens the pull request. The pod is deleted when the task ends.</p>
+  <div class="flow">
+    <div><b>Task page or API</b><span>Pick a repository, give a title and a ticket key, paste the ticket text.</span></div>
+    <div><b>Orchestrator</b><span>FastAPI and a reconcile loop. Creates one Job per task, in its own namespace.</span></div>
+    <div><b>Sandbox pod</b><span>clone, <code>claude -p</code>, commit, push <code>claude/…</code>. HTTPS only through the egress proxy.</span></div>
+    <div><b>Pull request</b><span>Opened by the orchestrator's GitHub App. Taskpod never pushes to the base branch.</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="pipelines" style="background:var(--panel)"><div class="wrap">
+  <h2>A single session, or a whole pipeline.</h2>
+  <p class="lead">Choose per repository. Most tasks need one Claude Code run. Bigger ones get planning, implementer sub-agents and reviews.</p>
+  <div class="pipes">
+    <div class="card" style="background:var(--bg)"><h3><code>plain</code></h3><p>One <code>claude -p</code> session in the sandbox, then commit and push. The default for every repository.</p>
+      <pre>git:
+  allowedRepos: ["acme/*"]</pre></div>
+    <div class="card" style="background:var(--bg)"><h3><code>wavework</code></h3><p>Runs the repository's own <a href="https://github.com/csSTK/wavework">wavework</a> pipeline: planning, implementer sub-agents, reviews. When the request is unclear, the task stops and asks.</p>
+      <pre>git:
+  repoPipelines:
+    "acme/billing-api": wavework</pre></div>
+  </div>
+  <div class="split">
+    <div><h3 style="font-size:28px">Unclear ticket? It asks before it guesses.</h3><p>A wavework task that can't tell what you want stops with questions. You answer them on the task page, and the task runs again with your answers.</p></div>
+    <div class="win mini" aria-label="Mock-up of a wavework questions card">
+      <div class="bar"><b>BILL-517</b><span class="pill wait"><span class="dot"></span>Waiting for answers</span></div>
+      <form class="bd" id="qform">
+        <div class="q"><label for="q1">Should credit notes use the same rounding rule as invoices?</label><textarea id="q1">Yes, same rule. Credit notes mirror the invoice lines.</textarea></div>
+        <div class="q"><label for="q2">Keep the old rounding for invoices issued before the change?</label><textarea id="q2" placeholder="Your answer"></textarea></div>
+        <div class="row"><button class="btn sm pri" type="submit">Answer and run again</button></div>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="scope"><div class="wrap">
+  <div class="split" style="margin-top:0">
+    <div class="win mini" aria-label="Mock-up of the Scope chat with a task draft">
+      <div class="bar"><b>Scope</b><span class="mono" style="color:var(--mute)">acme/billing-api</span></div>
+      <div class="chat">
+        <div class="msgs">
+          <div class="msg me">Invoices round VAT once at the end. Finance wants it per line. Where does that happen?</div>
+          <div class="msg"><small>Agent</small><code>InvoiceTotals.compute()</code> rounds the summed tax. Line items keep raw values. Changing it touches the PDF export and three tests.</div>
+          <div class="msg me">Include the export. Leave historic invoices alone.</div>
+        </div>
+        <div class="draft">
+          <small style="color:var(--mute)">Task draft, kept up to date</small>
+          <div class="f"><small>Title</small>Round VAT per line item</div>
+          <div class="f"><small>Scope</small>InvoiceTotals, PDF export, tests. Historic invoices unchanged.</div>
+          <div class="f"><small>Attachments</small>finance-example.png</div>
+          <button class="btn sm pri" type="button">Create task</button>
+        </div>
+      </div>
+    </div>
+    <div><h2>Scope it first, in a chat that reads the code.</h2><p class="lead">Before you submit, talk the task through with an agent that reads the repository. It keeps a task draft current as you go. Paste screenshots; the agent and the task's run both see them, and they are deleted once the pull request is opened.</p></div>
+  </div>
+
+  <div class="split rev">
+    <div class="win mini" aria-label="Mock-up of a task paused by the plan limit">
+      <div class="bar"><b>BILL-482</b><span class="pill wait"><span class="dot"></span>Paused</span></div>
+      <div class="bd"><h3 style="font-size:18px">Paused: plan limit, resumes at 14:00 UTC</h3>
+        <p style="color:var(--mute);margin:.5em 0 0">Your Claude plan hit its usage limit. This task runs again by itself after the reset. Your other queued tasks wait for the reset too.</p>
+        <div class="row"><button class="btn sm pri" type="button">Start now</button><button class="btn sm out" type="button">Cancel task</button></div></div>
+    </div>
+    <div><h2>Hit the plan limit. Pick up after the reset.</h2><p class="lead">A task that runs into your Claude plan's usage limit pauses instead of failing, and resumes on its own when the limit resets. Start it earlier or drop it whenever you like.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="security" style="background:var(--panel)"><div class="wrap">
+  <h2>Sandboxed by default. Honest about the rest.</h2>
+  <p class="lead">Every task is its own pod, with its own short-lived credentials, behind an allowlist.</p>
+  <div class="sec">
+    <div><h3>One pod per task</h3><p>Non-root, all capabilities dropped, in a namespace that enforces the restricted Pod Security Standard. Deleted when the task ends.</p></div>
+    <div><h3>Kata or gVisor</h3><p>Used when a RuntimeClass for them exists. Without one, sandboxes share the node kernel, and the task page says so.</p></div>
+    <div><h3>Egress allowlist</h3><p>DNS and the egress proxy only. HTTPS to Anthropic, your Git host and the extra hosts you list. Preflight checks NetworkPolicy is enforced.</p></div>
+    <div><h3>Scoped Git token</h3><p>A GitHub App installation token per task: one repository, <code>contents: write</code>, refreshed only while it runs.</p></div>
+    <div><h3><code>claude/**</code> branches only</h3><p>A ruleset limits the App to work branches. Only the orchestrator may open pull requests. Base branches stay protected.</p></div>
+    <div><h3>Your seat, encrypted</h3><p>Each user saves their own <code>claude setup-token</code> or API key, encrypted with AES-256-GCM. No page or API returns it.</p></div>
+  </div>
+  <div class="limit">
+    <h3>Known limitation</h3>
+    <p>The agent inside the sandbox can read its own environment and mounted secrets, so it can see the submitter's Claude token and the Git token while the task runs. The exposure is bounded by:</p>
+    <ul><li>the egress allowlist;</li><li>the Git token's limits: one repository, <code>contents: write</code>, the <code>claude/**</code> ruleset;</li><li>the pod's lifetime.</li></ul>
+  </div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap">
+  <h2>Running on your cluster in one Helm install.</h2>
+  <p class="lead">You need Kubernetes 1.27 or newer, Helm 3.8 or newer, and a GitHub App with <em>Contents</em> and <em>Pull requests</em> read and write, webhook off.</p>
+  <div class="inst">
+    <div class="code"><span class="lbl">my-values.yaml</span><button class="cp" type="button" data-c="v">Copy</button><pre id="v"><span class="y">git:</span>
+  githubApp: {appId: "123456", privateKeySecretRef: taskpod-github-app}
+  allowedRepos: ["your-org/*"]
+<span class="y">ingress:</span>
+  enabled: true
+  host: taskpod.example.com
+  className: nginx
+  tls: {secretName: taskpod-tls}</pre></div>
+    <div class="code"><span class="lbl">Install</span><button class="cp" type="button" data-c="h">Copy</button><pre id="h"><span class="cm"># store the App's private key</span>
+kubectl create namespace taskpod-system
+kubectl -n taskpod-system create secret generic \
+  taskpod-github-app --from-file=private-key=app.pem
+
+<span class="cm"># install the chart</span>
+helm install taskpod oci://ghcr.io/csstk/charts/taskpod \
+  --version 0.1.10 -n taskpod-system -f my-values.yaml</pre></div>
+  </div>
+  <p style="color:var(--mute)">Install-time checks stop with a message that names the check and the fix. The orchestrator then runs a full preflight; results appear on the Admin page.</p>
+  <div class="notice"><b>One team per install. One seat per person.</b>Each user signs in with their own Claude seat and saves only their own token. Sharing one token between people is not allowed. Offering Taskpod as a hosted service to third parties is prohibited by its licence and, as we understand them, by Anthropic's terms for subscription logins.</div>
+</div></section>
+
+<section class="band close"><div class="wrap">
+  <h2>A person writes the ticket. A pod does the work. A person reviews the pull request.</h2>
+  <p>Every pull request says it was produced by an automated Claude Code session and needs human review.</p>
+  <div class="ctas"><a class="btn lime" href="#install">Get started</a><a class="btn ghost" href="https://github.com/csSTK/taskpod">Source on GitHub</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>taskpod · Elastic License 2.0</span>
+  <a href="https://github.com/csSTK/taskpod">GitHub</a><a href="https://github.com/csSTK/wavework">wavework</a>
+  <a class="sp" href="./index.html">← all designs</a>
+</div></footer>
+
+<script>
+{
+const L=[
+ ["s","Task BILL-482 accepted · pipeline plain"],
+ ["t","Job taskpod-7f3c2 scheduled · runtimeClass kata"],
+ ["c","$ git clone github.com/acme/billing-api"],
+ ["t","Cloning into '/work/repo'… done"],
+ ["c","$ claude -p < task.md"],
+ ["","Reading src/billing/invoice_totals.py"],
+ ["","Plan: round tax per line, sum rounded lines, update PDF export"],
+ ["","Editing src/billing/invoice_totals.py"],
+ ["","Editing src/billing/export/pdf.py"],
+ ["","Adding tests/test_line_rounding.py"],
+ ["c","$ pytest -q"],
+ ["k","42 passed in 6.1s"],
+ ["c","$ git commit -m \"Round VAT per line item (BILL-482)\""],
+ ["c","$ git push origin claude/bill-482-round-vat-per-line"],
+ ["t","Branch pushed · pod deleting"],
+ ["s","Pull request opened"]];
+const log=document.getElementById('log'),pr=document.getElementById('pr'),st=document.getElementById('st');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const line=([k,t])=>k?`<span class="${k}">${esc(t)}</span>\n`:esc(t)+'\n';
+const done=()=>{st.innerHTML='<span class="pill done"><span class="dot"></span>Pull request opened</span>';
+ pr.innerHTML='<span class="pill done">PR #318</span><a class="pr" href="#how">acme/billing-api · claude/bill-482-round-vat-per-line → main</a><span class="note">Produced by an automated Claude Code session. Needs human review.</span>'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){log.innerHTML=L.map(line).join('');done()}
+else{let i=0;const tick=()=>{if(i<L.length){log.insertAdjacentHTML('beforeend',line(L[i++]));log.scrollTop=log.scrollHeight;setTimeout(tick,i<3?500:650+Math.random()*500)}else{done();setTimeout(()=>{i=0;log.innerHTML='';st.innerHTML='<span class="pill run"><span class="dot"></span>Running</span>';pr.innerHTML='<span class="note">The pull request link appears here when the task is done.</span>';tick()},9000)}};tick()}
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1800)}));
+document.getElementById('qform').addEventListener('submit',e=>{e.preventDefault();const b=e.target.querySelector('button');b.textContent='Answers saved (mock-up)'});
+}
+</script>
+</body>
+</html>

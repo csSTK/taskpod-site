@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskpod: hand it the ticket, get back a pull request</title>
+<meta name="description" content="Taskpod runs a Claude Code task against a Git repository in a sandbox pod on your own Kubernetes cluster, pushes a branch and opens a pull request.">
+<meta name="theme-color" content="#d9481c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taskpod: hand it the ticket, get back a pull request">
+<meta property="og:description" content="Claude Code tasks in sandbox pods on your own Kubernetes cluster. Every ticket ends as a pull request.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <a class="tab" href="#top">Taskpod</a>
+    <nav class="anchors" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#play">Playground</a><a href="#pipelines">Pipelines</a><a href="#security">Security</a><a href="#start">Install</a>
+      <a href="https://github.com/csSTK/taskpod">GitHub</a>
+    </nav>
+    <a class="cta" href="#start">Get started</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="wrap band hero" aria-labelledby="h1">
+  <div class="kicker">Claude Code on your own Kubernetes</div>
+  <h1 id="h1">Hand it the ticket. Get back a pull request.</h1>
+  <p class="lede">Taskpod runs a Claude Code task against a Git repository in a sandbox pod of its own, pushes the result as a branch and opens a pull request. Each task runs with the Claude seat of the person who submitted it.</p>
+
+  <figure class="yard" aria-label="The yard: the task page hands a ticket to the orchestrator, which cranes a sandbox pod into the fenced sandbox namespace; the pod pushes a branch through the egress gate and the orchestrator opens the pull request at the GitHub dock; then the pod is removed." style="margin-inline:0;margin-bottom:0">
+  <svg viewBox="0 0 1000 400" role="img" aria-hidden="true">
+    <defs>
+      <pattern id="rib" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#d9481c"/><rect x="10" width="2" height="10" fill="#a8360f"/></pattern>
+      <pattern id="ribs" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#2c5d7c"/><rect x="10" width="2" height="10" fill="#1f455d"/></pattern>
+      <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#8a9196" stroke-width="1"/></pattern>
+      <clipPath id="below"><rect x="0" y="86" width="1000" height="320"/></clipPath>
+      <g id="cont"><rect x="4" y="5" width="160" height="70" fill="rgba(0,0,0,.18)"/><rect width="160" height="70" fill="url(#rib)"/><rect width="160" height="5" fill="#ff7a4d"/><rect y="66" width="160" height="4" fill="#8c2c0c"/></g>
+    </defs>
+    <!-- ground -->
+    <rect x="0" y="300" width="1000" height="100" style="fill:var(--ground)"/>
+    <!-- sandbox zone -->
+    <rect x="300" y="216" width="390" height="100" fill="none" style="stroke:var(--or)" stroke-width="2.5" stroke-dasharray="9 6"/>
+    <text x="300" y="338" class="lbl" style="fill:var(--or)">taskpod-sandbox · one pod per task</text>
+    <!-- task page booth -->
+    <rect x="34" y="198" width="120" height="104" style="fill:var(--stf)"/><rect x="34" y="198" width="120" height="6" fill="#4f84a6"/>
+    <rect x="52" y="218" width="84" height="40" fill="#d8e6ee"/><path d="M60 228h50M60 238h62M60 248h40" stroke="#2c5d7c" stroke-width="3"/>
+    <rect x="80" y="268" width="28" height="34" fill="#1f455d"/>
+    <text x="94" y="186" text-anchor="middle" class="lbl">Task page / API</text>
+    <text x="94" y="330" text-anchor="middle" class="sm">you submit a ticket</text>
+    <!-- static running pod -->
+    <use href="#cont" x="318" y="232" style="filter:saturate(.7)"/>
+    <rect x="318" y="232" width="160" height="70" fill="url(#ribs)"/><rect x="318" y="232" width="160" height="5" fill="#4f84a6"/>
+    <text x="398" y="263" text-anchor="middle" class="stn">SHOP-409</text>
+    <text x="398" y="286" text-anchor="middle" class="sm" style="fill:#d8e6ee">wavework · running</text>
+    <!-- crane: the orchestrator -->
+    <g>
+      <rect x="170" y="62" width="520" height="24" fill="#ffcc00"/><rect x="170" y="82" width="520" height="4" fill="#d4a900"/>
+      <rect x="176" y="86" width="14" height="216" fill="#ffcc00"/><rect x="670" y="86" width="14" height="216" fill="#ffcc00"/>
+      <path d="M190 92l34 34M670 92l-34 34" stroke="#ffcc00" stroke-width="7"/>
+      <text x="430" y="79" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="13" fill="#1b1f22">orchestrator · creates one Job per task, opens the PR</text>
+    </g>
+    <g clip-path="url(#below)"><g id="load">
+      <line x1="282" y1="-100" x2="282" y2="140" stroke="#1b1f22" stroke-width="3"/>
+      <use href="#cont" x="202" y="140"/>
+      <text x="282" y="171" text-anchor="middle" class="stn">SHOP-412</text>
+      <text x="282" y="194" text-anchor="middle" class="sm ph p1" style="fill:#ffe1d4">plain · starting</text>
+      <text x="282" y="194" text-anchor="middle" class="sm ph p2" style="fill:#ffe1d4">plain · running</text>
+      <text x="282" y="194" text-anchor="middle" class="sm ph p3" style="fill:#ffe1d4">pushing claude/shop-412…</text>
+      <text x="282" y="194" text-anchor="middle" class="sm ph p4" style="fill:#ffe1d4">done · pod deleted</text>
+    </g></g>
+    <g id="trolley"><rect x="256" y="86" width="52" height="16" fill="#1b1f22"/></g>
+    <!-- egress fence -->
+    <rect x="712" y="110" width="22" height="206" fill="url(#mesh)"/>
+    <rect x="708" y="110" width="4" height="206" fill="#8a9196"/><rect x="734" y="110" width="4" height="206" fill="#8a9196"/>
+    <rect x="690" y="96" width="70" height="22" fill="#ffcc00"/><text x="725" y="112" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#1b1f22">egress</text>
+    <g class="sm"><text x="748" y="160">api.anthropic.com</text><text x="748" y="180">platform.claude.com</text><text x="748" y="200">github.com</text><text x="748" y="222" style="fill:var(--bad)">everything else: closed</text></g>
+    <circle id="pkt" cx="576" cy="262" r="7" fill="#ffcc00" stroke="#1b1f22" stroke-width="2"/>
+    <!-- GitHub dock -->
+    <rect x="770" y="282" width="210" height="34" style="fill:var(--stf)"/><rect x="776" y="316" width="210" height="8" fill="rgba(0,0,0,.18)"/>
+    <text x="875" y="304" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="#fff">GitHub</text>
+    <g id="prsign">
+      <rect x="784" y="236" width="182" height="40" fill="#fff" stroke="#1b1f22" stroke-width="2"/>
+      <text x="796" y="253" font-family="Inter,sans-serif" font-weight="600" font-size="13" fill="#1b1f22">Pull request #318</text>
+      <text x="796" y="269" font-family="JetBrains Mono,monospace" font-size="11" fill="#4a5258">needs human review</text>
+    </g>
+    <text x="875" y="346" text-anchor="middle" class="sm">base branch never touched</text>
+  </svg>
+  </figure>
+  <div class="callouts">
+    <p><strong>Paste, don't rewrite.</strong>Pick a repository, give a title and an optional ticket key, paste the ticket text.</p>
+    <p><strong>One Job, one pod.</strong>The orchestrator creates a Kubernetes Job per task. The pod is deleted when the task ends.</p>
+    <p><strong>A fenced sandbox.</strong>The pod reaches DNS and the egress proxy, and through it only Anthropic, the Git host and hosts you add.</p>
+    <p><strong>Never the base branch.</strong>The pod pushes a <code>claude/…</code> branch. The orchestrator opens the PR with its GitHub App.</p>
+  </div>
+  <p class="caption">Ticket keys in the drawing are examples. On a narrow screen, scroll the drawing sideways.</p>
+</section>
+
+<section class="band orange" id="how" aria-labelledby="h-how"><div class="wrap">
+  <h2 id="h-how">A ticket goes in. A branch and a pull request come out.</h2>
+  <p class="lead">Every task gets its own pod, and the pod is deleted when the task ends. Taskpod never pushes to the base branch.</p>
+  <div class="stations">
+    <div><h3>Ticket</h3><p>Pick a repository, give a title and a ticket key, paste the ticket text. From the task page or the JSON API.</p></div>
+    <div><h3>Orchestrator</h3><p>A FastAPI service with a reconcile loop. It creates one Kubernetes Job per task and streams the log back to the page.</p></div>
+    <div><h3>Sandbox pod</h3><p>Clone, <code>claude -p</code>, commit, push a <code>claude/…</code> work branch. HTTPS only, through the egress proxy.</p></div>
+    <div><h3>Pull request</h3><p>The orchestrator opens the PR with its GitHub App. Every PR says it came from an automated Claude Code session and needs review.</p></div>
+  </div>
+<pre class="log" aria-label="Example task log"><i>14:02:11</i> clone   acme/shop @ main
+<i>14:02:15</i> claude  -p "SHOP-412: show VAT per line on the invoice PDF"
+<i>14:09:48</i> commit  4 files changed
+<i>14:09:50</i> push    <b>claude/shop-412-vat-per-line</b>
+<i>14:09:53</i> pr      opened by the GitHub App: <u>needs human review</u></pre>
+  <p style="font-size:13px;opacity:.85;margin:8px 0 0">Example log; task and times are made up.</p>
+</div></section>
+
+<section class="band wrap" id="play" aria-labelledby="h-play">
+  <div class="sec-head"><h2 id="h-play">Try the yard. Pick a ticket, queue it, watch what happens.</h2>
+    <p>Each ticket takes a different path: a clean run, questions back to you, a plan-limit pause, tests against the pod's own Postgres, and a run with nothing to change. Queue several to see the limit of two running tasks per person.</p></div>
+  <div class="pick" id="pick" role="group" aria-label="Sample tickets"></div>
+  <div class="chosen"><pre id="ctext"></pre>
+    <div class="btns"><button class="b pri" id="add" type="button">Add to queue</button><button class="b" id="addall" type="button">Queue all five</button></div></div>
+  <div class="clock"><span>Simulated clock <b id="clk">14:02:00</b> UTC · <span id="hold"></span></span><button class="b" id="reset" type="button">Clear the yard</button></div>
+  <div class="board" id="board"></div>
+  <div class="detail" id="detail"></div>
+  <p class="caption">A simulation in your browser with made-up tickets; no cluster is involved. State names are Taskpod's own.</p>
+</section>
+
+<section class="band panel" id="pipelines" aria-labelledby="h-pipe"><div class="wrap">
+  <div class="sec-head"><h2 id="h-pipe">Two ways to run. One kind of result.</h2>
+    <p>Choose per repository with <code>git.repoPipelines</code>. Both end in a pull request.</p></div>
+  <div class="cols two">
+    <div><h3>plain</h3><p>A single <code>claude -p</code> session. Clone, work, commit, push. The default, and the right fit for a well-written ticket.</p></div>
+    <div><h3>wavework</h3><p>Runs the repository's own <a href="https://github.com/csSTK/wavework">wavework</a> pipeline: planning, implementer sub-agents and reviews.</p>
+      <p>When the request is unclear, the task stops with questions. You answer them on the task page and it runs again.</p></div>
+  </div>
+</div></section>
+
+<section class="band wrap" id="scope" aria-labelledby="h-scope">
+  <div class="sec-head"><h2 id="h-scope">Unsure what to ask for? Scope it first.</h2>
+    <p>Before you submit, talk it through with an agent that reads the repository. It keeps a task draft up to date; <b>Create task</b> submits it.</p></div>
+  <div class="cols two" style="border-top:0">
+    <div class="chat" aria-label="Example scoping chat">
+      <div><span class="who">You</span>Invoices need VAT. Where does the PDF get built?</div>
+      <div><span class="who">Scope agent</span>In <code>billing/pdf.py</code>. Totals come from <code>Invoice.total()</code>, which rounds once at the end. Round per line instead?</div>
+      <div class="draft">Task draft updated: Round VAT per line item; show it on the PDF; add a test for a three-line invoice.</div>
+    </div>
+    <div><ul class="facts">
+      <li>Attach or paste screenshots. The agent and the task's run both see them.</li>
+      <li>Screenshots are deleted once the task's pull request is opened.</li>
+      <li>The draft becomes the task text. Nothing runs until you press <b>Create task</b>.</li></ul>
+      <p class="caption">Conversation above is an example.</p></div>
+  </div>
+</section>
+
+<section class="band panel" aria-labelledby="h-limit"><div class="wrap">
+  <div class="sec-head"><h2 id="h-limit">Hit your plan limit? It waits, then carries on.</h2>
+    <p>Tasks run on your own Claude seat, so they meet your own usage limits.</p></div>
+  <div class="cols">
+    <div><span class="st waiting">Paused: plan limit, resumes at 15:00 UTC</span><p style="margin-top:10px">The task pauses and runs again by itself after the reset. Your other queued tasks wait for the reset too.</p></div>
+    <div><h3>Start now, or cancel</h3><p><b>Start now</b> runs it earlier. <b>Cancel task</b> drops it.</p></div>
+    <div><h3>Bounded retries</h3><p>A task resumes up to <code>sandbox.planLimitMaxResumes</code> times (6 by default). Set it to 0 to fail at once.</p></div>
+  </div>
+</div></section>
+
+<section class="band wrap" id="security" aria-labelledby="h-sec">
+  <div class="sec-head"><h2 id="h-sec">The agent gets a sandbox, not your cluster.</h2>
+    <p>Every boundary below is checked at install and again by the orchestrator's preflight. Results appear on the Admin page.</p></div>
+  <div class="cols">
+    <div><h3>One pod per task</h3><p>Non-root, all capabilities dropped, in a namespace that enforces the <code>restricted</code> Pod Security Standard. Kata Containers or gVisor when a RuntimeClass exists; without one, the task page says the node kernel is shared.</p></div>
+    <div><h3>A short allowlist</h3><p>Sandboxes reach DNS and the egress proxy, nothing else. The proxy allows HTTPS to <code>api.anthropic.com</code>, <code>platform.claude.com</code>, the Git host and <code>egress.extraHosts</code>.</p></div>
+    <div><h3>A narrow token</h3><p>A GitHub App installation token for one repository, <code>contents: write</code> only, refreshed while the task runs. A ruleset keeps it to <code>claude/**</code>. Only the orchestrator opens PRs.</p></div>
+  </div>
+  <div class="note"><h3>What it does not protect</h3>
+    <p>The agent can read its own environment, so it can see the submitter's Claude token and the Git token while the task runs. The exposure is bounded by the allowlist, the token's limits and the pod's lifetime. The wavework pipeline pushes from inside the sandbox, so the Git token is always there.</p></div>
+</section>
+
+<section class="band panel" id="start" aria-labelledby="h-start"><div class="wrap">
+  <div class="sec-head"><h2 id="h-start">Running on your cluster in three steps.</h2>
+    <p>Kubernetes 1.27+, Helm 3.8+ and a GitHub App with Contents and Pull requests set to read and write. Install-time checks name any problem and its fix.</p></div>
+  <div class="codebox"><div class="codebar"><span>Store the App's private key</span><button type="button" data-copy="k1">Copy</button></div>
+<pre id="k1">kubectl create namespace taskpod-system
+kubectl -n taskpod-system create secret generic taskpod-github-app \
+  --from-file=private-key=app.pem</pre></div>
+  <div class="codebox"><div class="codebar"><span>my-values.yaml</span><button type="button" data-copy="k2">Copy</button></div>
+<pre id="k2">git:
+  githubApp: {appId: "123456", privateKeySecretRef: taskpod-github-app}
+  allowedRepos: ["your-org/*"]
+ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secretName: taskpod-tls}}</pre></div>
+  <div class="codebox"><div class="codebar"><span>Install the chart</span><button type="button" data-copy="k3">Copy</button></div>
+<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 \
+  -n taskpod-system -f my-values.yaml</pre></div>
+  <p class="caption">Then save your own token under <b>My token</b>: run <code>claude setup-token</code> on your machine and paste the result. It is encrypted with AES-256-GCM and no page or API returns it.</p>
+  <div class="note"><h3>One team per install. One seat per person.</h3>
+    <p>Each user signs in with their own Claude seat and saves only their own token. Sharing a token is not allowed, and offering Taskpod as a hosted service to third parties is prohibited by its licence.</p></div>
+</div></section>
+
+<section class="band closing" aria-labelledby="h-close"><div class="wrap">
+  <h2 id="h-close">A person writes the ticket. A pod does the work. A person reviews the result.</h2>
+  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10</code>
+    <a href="https://github.com/csSTK/taskpod">Source on GitHub</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Taskpod · <a href="https://github.com/csSTK/taskpod/blob/main/LICENSE">Elastic License 2.0</a></span>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#play">Playground</a><a href="#security">Security</a><a href="https://github.com/csSTK/taskpod">GitHub</a></nav>
+</div></footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

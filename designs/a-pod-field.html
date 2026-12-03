@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskpod: pod field</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: terse, technical, confident about limits; two-part declarative lines.
+   IDEA: a weather chart of a cluster: every cell is one task pod, coloured by state.
+   PICTURE: full-bleed field of pod cells cycling queued > running > PR opened, some pausing; long legend bar.
+   COLOUR and TYPE: navy #0b1433 ground in both themes; scale #3b4fd8, #4fc1c6, #f7e463, #e8452c; Red Hat Display 800, Red Hat Text, Red Hat Mono.
+   LAYOUT: headline across the top, field full width beneath, then bands of text and code up to 1240px. */
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#111c44;--bg3:#18255a;--ink:#eef1fb;--mute:#a6afd3;--line:#263670;
+--q:#3b4fd8;--r:#4fc1c6;--p:#f7e463;--f:#e8452c;--ok:#ffffff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--r)}a:focus-visible,button:focus-visible{outline:2px solid var(--p);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,84px);letter-spacing:-.02em}
+h2{font-size:clamp(32px,4.4vw,50px);letter-spacing:-.01em}
+h3{font-size:21px;line-height:1.2}
+p{margin:.7em 0;max-width:66ch}
+code,pre{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14.5px}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:none}
+.mark{display:flex;align-items:center;gap:10px;font:800 21px "Red Hat Display",sans-serif;color:var(--ink);text-decoration:none}
+.mark i{display:grid;grid-template-columns:repeat(2,8px);gap:3px}.mark i b{width:8px;height:8px;border-radius:2px}
+.links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-inline-start:auto;align-items:center}
+.links a{color:var(--mute);text-decoration:none;font-size:15px;padding:10px 0}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;white-space:nowrap;flex:none;min-height:44px;padding:0 20px;border-radius:999px;background:var(--r);color:#0b1433!important;font-weight:700;text-decoration:none}
+.links a.btn{padding:0 20px}
+.back{font-size:13px;color:var(--mute);text-decoration:none}
+@media(max-width:820px){.links a.opt{display:none}}@media(max-width:600px){.links a:not(.btn){display:none}}
+/* hero */
+.hero{padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero .act{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.cmd{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px;max-width:100%}
+.cmd code{white-space:nowrap;overflow-x:auto;color:var(--ink)}
+.cmd button,.copy{font:500 14px "Red Hat Text",sans-serif;min-height:36px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer;flex:none}
+.fig{position:relative;height:clamp(260px,42vh,440px);margin-top:clamp(28px,4vw,48px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.legend div{padding:12px max(1.2vw,8px) 16px;font-size:14px;color:var(--mute);border-inline-start:1px solid var(--line)}
+.legend div:first-child{border:0}
+.legend b{display:block;height:10px;border-radius:3px;margin-bottom:9px}
+.legend strong{display:block;color:var(--ink);font-weight:700}
+.note{font-size:13px;color:var(--mute);padding:10px max(5vw,16px) 0}
+@media(max-width:860px){.hero .top{grid-template-columns:1fr}}
+@media(max-width:600px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.legend div{border-inline-start:0;border-top:1px solid var(--line)}.legend div:last-child{grid-column:1/-1}}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:36px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.flow div{background:var(--bg2);padding:22px 20px}
+.flow em{font-style:normal;font:500 13px "Red Hat Mono",monospace;color:var(--r)}
+.flow h3{margin:8px 0 6px}.flow p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}}
+pre{background:#070d24;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto;line-height:1.55;margin:0;color:#d9def5}
+pre .c{color:#7b86b8}pre .k{color:var(--r)}pre .s{color:var(--p)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:34px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:24px;background:var(--bg2)}
+.card p{color:var(--mute);font-size:15.5px}
+.tag{display:inline-block;font:500 13px "Red Hat Mono",monospace;padding:3px 9px;border-radius:6px;background:var(--bg3);color:var(--ink);margin-bottom:12px}
+.alt{background:var(--bg2)}
+/* pause strip */
+.strip{display:flex;height:46px;border-radius:10px;overflow:hidden;margin:26px 0 10px;font:500 13px "Red Hat Mono",monospace}
+.strip span{display:flex;align-items:center;padding:0 10px;color:#0b1433;white-space:nowrap;overflow:hidden}
+.cap{font-size:14px;color:var(--mute)}
+.sec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.sec .card h3{margin-bottom:8px}
+@media(max-width:860px){.sec{grid-template-columns:1fr}}
+.limit{margin-top:22px;border:1px solid var(--f);border-radius:14px;padding:22px 24px}
+.limit h3{color:var(--f)}.limit ul{margin:.6em 0 0;padding-inline-start:1.2em;color:var(--mute)}
+.pre-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;font-size:14px;color:var(--mute)}
+.notice{border-inline-start:4px solid var(--p);padding:6px 0 6px 20px;margin-top:30px}
+.close{background:var(--q);color:#fff;text-align:left}
+.close h2{max-width:22ch}.close .cmd{background:#2e3fb8;border-color:#5566e6;margin-top:24px}
+.close a{color:#fff}
+footer{padding:28px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+footer .in{display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="mark" href="#top" aria-label="Taskpod home"><i><b style="background:var(--q)"></b><b style="background:var(--r)"></b><b style="background:var(--p)"></b><b style="background:#fff"></b></i>taskpod</a>
+  <a class="back" href="./index.html">&larr; all designs</a>
+  <div class="links">
+    <a class="opt" href="#how">How it works</a>
+    <a class="opt" href="#pipelines">Pipelines</a>
+    <a class="opt" href="#security">Security</a>
+    <a class="opt" href="#start">Install</a>
+    <a href="https://github.com/csSTK/taskpod">GitHub</a>
+    <a class="btn" href="#start">Get started</a>
+  </div>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+  <div class="top">
+    <div>
+      <h1>Every ticket gets its own pod.</h1>
+    </div>
+    <div>
+      <p class="lede">Taskpod runs a Claude Code task against your repository in an isolated sandbox pod on Kubernetes, pushes a branch and opens a pull request. Each task runs on the Claude seat of the person who sent it.</p>
+      <div class="act">
+        <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod</code><button type="button" data-copy="helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 -n taskpod-system -f my-values.yaml">Copy</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="fig" role="img" aria-label="A field of task pods. Each cell changes from queued to running, then to pull request opened; a few pause on the plan limit and resume."><canvas id="field"></canvas></div>
+<div class="legend">
+  <div><b style="background:var(--q)"></b><strong>Queued</strong>Waiting for a slot</div>
+  <div><b style="background:var(--r)"></b><strong>Running</strong>clone, claude -p, commit, push</div>
+  <div><b style="background:var(--p)"></b><strong>Paused</strong>Plan limit, resumes after reset</div>
+  <div><b style="background:var(--f)"></b><strong>Failed</strong>Log kept on the task page</div>
+  <div><b style="background:transparent;border:2px solid #fff"></b><strong>PR opened</strong>Pod deleted, review is yours</div>
+</div>
+<p class="note">Illustration: simulated tasks, not live data.</p>
+</header>
+
+<section class="band" id="how"><div class="in">
+  <h2>You hand over a ticket. You get back a pull request.</h2>
+  <p class="lede">Paste the ticket text, pick a repository, follow the live log. Taskpod never pushes to the base branch; the output is always a PR from a <code>claude/&hellip;</code> branch.</p>
+  <div class="flow">
+    <div><em>task page / API</em><h3>Ticket</h3><p>Title, optional ticket key, the ticket text. Same functions as a JSON API.</p></div>
+    <div><em>taskpod-system</em><h3>Orchestrator</h3><p>FastAPI and a reconcile loop. Creates one Job per task.</p></div>
+    <div><em>taskpod-sandbox</em><h3>Sandbox pod</h3><p>clone, <code>claude -p</code>, commit, push the work branch. HTTPS only through the egress proxy.</p></div>
+    <div><em>GitHub App</em><h3>Pull request</h3><p>The orchestrator opens it. Every PR says it came from an automated session and needs human review.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pipelines"><div class="in">
+  <h2>One session, or a whole pipeline.</h2>
+  <p class="lede">Pick per repository with <code>git.repoPipelines</code>.</p>
+  <div class="split">
+    <div class="card"><span class="tag">plain</span><h3>A single claude -p session.</h3><p>The task text goes in, a branch comes out. Good for well-scoped tickets and small fixes.</p></div>
+    <div class="card"><span class="tag">wavework</span><h3>Your repo's own wavework pipeline.</h3><p>Planning, implementer sub-agents and reviews, run by <a href="https://github.com/csSTK/wavework">wavework</a>. When the request is unclear, the task stops with questions; you answer them on the task page and it runs again.</p></div>
+  </div>
+  <div class="split">
+    <div>
+      <h3>Scope it before you send it.</h3>
+      <p>On the Scope page, chat with an agent that reads the repository. It keeps a task draft up to date, and Create task submits it. Paste screenshots; the agent and the run see them, and they are deleted once the PR is open.</p>
+    </div>
+    <div>
+      <h3>Hit the plan limit, keep your place.</h3>
+      <p>A task that reaches your Claude plan's usage limit pauses and resumes on its own after the reset. Your other queued tasks wait too. Start now runs it earlier; Cancel task drops it.</p>
+      <div class="strip" aria-hidden="true">
+        <span style="background:var(--r);flex:3">running</span>
+        <span style="background:var(--p);flex:4">Paused: plan limit, resumes at 14:00 UTC</span>
+        <span style="background:var(--r);flex:2">running</span>
+        <span style="background:#fff;flex:1.4">PR</span>
+      </div>
+      <p class="cap">One task across a reset. Times are an example.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="security"><div class="in">
+  <h2>A sandbox that knows what it can reach.</h2>
+  <p class="lede">The agent works with real credentials, so Taskpod narrows where they can go and how long they live.</p>
+  <div class="sec">
+    <div class="card"><h3>One pod per task</h3><p>Non-root, all capabilities dropped, the restricted Pod Security Standard. Kata Containers or gVisor when a RuntimeClass exists; without one the task page says the kernel is shared. The pod is deleted when the task ends.</p></div>
+    <div class="card"><h3>Allowlisted egress</h3><p>Only DNS and the egress proxy. HTTPS CONNECT to api.anthropic.com, platform.claude.com, your Git host and its API, plus <code>egress.extraHosts</code>. Nothing else. Preflight checks that NetworkPolicy is enforced.</p></div>
+    <div class="card"><h3>A token for one repo</h3><p>A GitHub App installation token per task: one repository, <code>contents: write</code>, refreshed only while it runs. A ruleset keeps the App to <code>claude/**</code> branches. Only the orchestrator opens PRs.</p></div>
+  </div>
+  <div class="limit">
+    <h3>Known limitation</h3>
+    <p>The agent can read its own environment and mounted secrets, so it can see the submitter's Claude token and the Git token while the task runs. That exposure is bounded by:</p>
+    <ul><li>the egress allowlist;</li><li>the Git token's limits and the <code>claude/**</code> ruleset;</li><li>the pod's lifetime.</li></ul>
+    <p>The wavework pipeline pushes from inside the agent container, so the Git token is always present there.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="start"><div class="in">
+  <h2>Running on your cluster in one Helm install.</h2>
+  <p class="lede">Kubernetes 1.27+, Helm 3.8+ (Helm 4 works too) and a GitHub App with Contents and Pull requests set to read and write, webhook off.</p>
+  <div class="split">
+    <div>
+      <div class="pre-h"><span>my-values.yaml</span><button class="copy" type="button" data-copy="git:
+  githubApp: {appId: &quot;123456&quot;, privateKeySecretRef: taskpod-github-app}
+  allowedRepos: [&quot;your-org/*&quot;]
+ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secretName: taskpod-tls}}">Copy</button></div>
+<pre><span class="k">git</span>:
+  <span class="k">githubApp</span>: {appId: <span class="s">"123456"</span>, privateKeySecretRef: taskpod-github-app}
+  <span class="k">allowedRepos</span>: [<span class="s">"your-org/*"</span>]
+<span class="k">ingress</span>:
+  enabled: true
+  host: taskpod.example.com
+  className: nginx
+  tls: {secretName: taskpod-tls}</pre>
+    </div>
+    <div>
+      <div class="pre-h"><span>Install</span><button class="copy" type="button" data-copy="kubectl create namespace taskpod-system
+kubectl -n taskpod-system create secret generic taskpod-github-app --from-file=private-key=app.pem
+helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 -n taskpod-system -f my-values.yaml">Copy</button></div>
+<pre><span class="c"># store the App's private key</span>
+kubectl create namespace taskpod-system
+kubectl -n taskpod-system create secret generic \
+  taskpod-github-app --from-file=private-key=app.pem
+
+<span class="c"># install the chart</span>
+helm install taskpod \
+  oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 \
+  -n taskpod-system -f my-values.yaml</pre>
+    </div>
+  </div>
+  <p>Install-time checks stop with a message that names the check and the fix. The orchestrator then runs a full preflight and shows the results on the Admin page. Images for amd64 and arm64 are public on ghcr.io.</p>
+  <div class="notice">
+    <h3>One team per install. One seat per person.</h3>
+    <p>Each user signs in with their own Claude seat and saves only their own token, created with <code>claude setup-token</code> and stored encrypted with AES-256-GCM. Sharing a token is not allowed. Offering Taskpod as a hosted service to third parties is prohibited by its licence.</p>
+  </div>
+</div></section>
+
+<section class="band close"><div class="in">
+  <h2>A person writes the ticket. A pod does the work. A person reviews the PR.</h2>
+  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10</code><button type="button" data-copy="helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 -n taskpod-system -f my-values.yaml">Copy</button></div>
+  <p style="margin-top:20px"><a href="https://github.com/csSTK/taskpod">Source on GitHub</a> &nbsp;&middot;&nbsp; <a href="https://github.com/csSTK/taskpod/blob/main/BUILD_SPEC.md">Build spec</a></p>
+</div></section>
+
+<footer><div class="in">
+  <span>taskpod &middot; Elastic License 2.0</span>
+  <a href="#how">How it works</a><a href="#pipelines">Pipelines</a><a href="#security">Security</a><a href="#start">Install</a>
+  <a href="https://github.com/csSTK/taskpod">GitHub</a>
+  <a href="./index.html">&larr; all designs</a>
+</div></footer>
+
+<script>
+{
+  for(const b of document.querySelectorAll('[data-copy]')){
+    b.addEventListener('click',async()=>{
+      const t=b.textContent;
+      try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(e){b.textContent='Select to copy'}
+      setTimeout(()=>{b.textContent=t},1600);
+    });
+  }
+  const cv=document.getElementById('field'),ctx=cv.getContext('2d');
+  const C={q:'#3b4fd8',r:'#4fc1c6',p:'#f7e463',f:'#e8452c'};
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cells=[],cols=0,rows=0,size=0,gap=0,W=0,H=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const pick=()=>{const x=Math.random();return x<.3?'e':x<.5?'q':x<.72?'r':x<.8?'p':x<.83?'f':'o'};
+  function build(){
+    const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+    size=W<520?14:W<900?17:20;gap=Math.round(size*.28);
+    cols=Math.floor((W+gap)/(size+gap));rows=Math.floor((H+gap)/(size+gap));
+    const old=cells;cells=[];
+    for(let i=0;i<cols*rows;i++)cells.push(old[i]||{s:pick(),t:rnd(0,9),a:0});
+    draw(0);
+  }
+  function next(c){
+    const x=Math.random();
+    switch(c.s){
+      case 'e':c.s='q';c.t=rnd(2,8);break;
+      case 'q':c.s='r';c.t=rnd(4,12);break;
+      case 'r':c.s=x<.1?'p':x<.14?'f':'o';c.t=c.s==='p'?rnd(5,10):rnd(5,12);break;
+      case 'p':c.s='r';c.t=rnd(3,8);break;
+      default:c.s='e';c.t=rnd(1,10);
+    }
+    c.a=0;
+  }
+  function draw(dt){
+    ctx.clearRect(0,0,W,H);
+    const ox=(W-(cols*(size+gap)-gap))/2,oy=(H-(rows*(size+gap)-gap))/2;
+    for(let i=0;i<cells.length;i++){
+      const c=cells[i];
+      if(dt){c.t-=dt;c.a=Math.min(1,c.a+dt*2.5);if(c.t<=0)next(c)}else c.a=1;
+      const x=ox+(i%cols)*(size+gap),y=oy+Math.floor(i/cols)*(size+gap);
+      ctx.globalAlpha=1;
+      if(c.s==='e'){ctx.fillStyle='#131e4a';ctx.fillRect(x,y,size,size);continue}
+      ctx.globalAlpha=.25+.75*c.a;
+      if(c.s==='o'){ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.strokeRect(x+1,y+1,size-2,size-2);continue}
+      ctx.fillStyle=C[c.s];ctx.fillRect(x,y,size,size);
+      if(c.s==='r'){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y,size,2)}
+    }
+    ctx.globalAlpha=1;
+  }
+  let last=0;
+  function loop(t){const dt=last?Math.min(.1,(t-last)/1000):0;last=t;draw(dt);requestAnimationFrame(loop)}
+  const ro=new ResizeObserver(build);ro.observe(cv);
+  if(!still)requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
