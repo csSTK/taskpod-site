@@ -31,15 +31,16 @@ ends in its expected state. Screenshots land in `shots/` (ignored by git).
 
 ## Deploy
 
-Every push to `main` builds `ghcr.io/csstk/taskpod-site` (`latest` and the commit SHA) with
-`.github/workflows/docker.yaml`. The homelab cluster runs it from the `taskpod-site` module in the
-`iac` repo (`apps/modules/taskpod-site`); set that module's `image_tag` to the new SHA and apply.
-
-Local container check:
+Every push to `main` builds `ghcr.io/csstk/taskpod-site` (`latest` and the commit SHA, amd64 and
+arm64) with `.github/workflows/docker.yaml`. The image is public.
 
 ```bash
-docker build -t taskpod-site . && docker run --rm -p 8080:8080 taskpod-site
+docker compose pull && docker compose up -d     # serves on port 5181
 ```
+
+Point the reverse proxy for `taskpod.bethge.dev` at that port. The container runs nginx as a
+non-root user on 8080 with a read-only filesystem; `/healthz` returns `ok`. To build locally
+instead of pulling: `docker compose up -d --build`.
 
 ## Updating
 
