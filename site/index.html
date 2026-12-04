@@ -99,7 +99,7 @@
   <div class="callouts">
     <p><strong>Paste, don't rewrite.</strong>Pick a repository, give a title and an optional ticket key, paste the ticket text.</p>
     <p><strong>One Job, one pod.</strong>The orchestrator creates a Kubernetes Job per task. The pod is deleted when the task ends.</p>
-    <p><strong>A fenced sandbox.</strong>The pod reaches DNS and the egress proxy, and through it only Anthropic, the Git host and hosts you add.</p>
+    <p><strong>A fenced sandbox.</strong>The pod reaches only the egress proxy, and through it only Anthropic, the Git host and hosts you add.</p>
     <p><strong>Never the base branch.</strong>The pod pushes a <code>claude/…</code> branch. The orchestrator opens the PR with its GitHub App.</p>
   </div>
   <p class="caption">Ticket keys in the drawing are examples. On a narrow screen, scroll the drawing sideways.</p>
@@ -142,6 +142,8 @@
     <div><h3>wavework</h3><p>Runs the repository's own <a href="https://github.com/csSTK/wavework">wavework</a> pipeline: planning, implementer sub-agents and reviews.</p>
       <p>When the request is unclear, the task stops with questions. You answer them on the task page and it runs again.</p></div>
   </div>
+  <div class="note"><h3>Then merge and release, from Taskpod.</h3>
+    <p>Admins merge a done task's pull request with a merge commit once its checks pass. If it conflicts with its base branch, Claude Code merges the base branch in on the submitter's seat and Taskpod tries once more; it never force-pushes. Repositories listed in <code>git.repoReleases</code> get a release button: fast-forward a release branch, or tag with release notes. Your own release workflow takes it from there.</p></div>
 </div></section>
 
 <section class="band wrap" id="scope" aria-labelledby="h-scope">
@@ -176,16 +178,16 @@
     <p>Every boundary below is checked at install and again by the orchestrator's preflight. Results appear on the Admin page.</p></div>
   <div class="cols">
     <div><h3>One pod per task</h3><p>Non-root, all capabilities dropped, in a namespace that enforces the <code>restricted</code> Pod Security Standard. Kata Containers or gVisor when a RuntimeClass exists; without one, the task page says the node kernel is shared.</p></div>
-    <div><h3>A short allowlist</h3><p>Sandboxes reach DNS and the egress proxy, nothing else. The proxy allows HTTPS to <code>api.anthropic.com</code>, <code>platform.claude.com</code>, the Git host and <code>egress.extraHosts</code>.</p></div>
-    <div><h3>A narrow token</h3><p>A GitHub App installation token for one repository, <code>contents: write</code> only, refreshed while the task runs. A ruleset keeps it to <code>claude/**</code>. Only the orchestrator opens PRs.</p></div>
+    <div><h3>A short allowlist</h3><p>Sandboxes reach the egress proxy and nothing else, not even DNS, so DNS cannot carry data out. The proxy allows HTTPS to <code>api.anthropic.com</code>, <code>platform.claude.com</code>, the Git host and its API host, and <code>egress.extraHosts</code>.</p></div>
+    <div><h3>A narrow token</h3><p>A GitHub App installation token for one repository, <code>contents: write</code> only, refreshed while the task runs and expiring within an hour. A ruleset keeps it to <code>claude/**</code>. Only the orchestrator opens PRs.</p></div>
   </div>
   <div class="note"><h3>What it does not protect</h3>
-    <p>The agent can read its own environment, so it can see the submitter's Claude token and the Git token while the task runs. The exposure is bounded by the allowlist, the token's limits and the pod's lifetime. The wavework pipeline pushes from inside the sandbox, so the Git token is always there.</p></div>
+    <p>The agent can read its own environment, so it can see the submitter's Claude token and the Git token while the task runs. The allowlist does not stop an agent that follows injected instructions (from an issue, a file in the repository, a fetched page) from sending them out: the allowed hosts accept data from anyone, for example a gist on <code>api.github.com</code>. Treat the Claude token as readable by anyone who can put text in front of the agent, revoke it if a task behaved suspiciously, and only let Taskpod work on repositories and inputs you trust. The Git token is narrower: one repository, <code>contents: write</code>, gone within an hour. The wavework pipeline pushes from inside the sandbox, so the Git token is always there.</p></div>
 </section>
 
 <section class="band panel" id="start" aria-labelledby="h-start"><div class="wrap">
   <div class="sec-head"><h2 id="h-start">Running on your cluster in three steps.</h2>
-    <p>Kubernetes 1.27+, Helm 3.8+ and a GitHub App with Contents and Pull requests set to read and write. Install-time checks name any problem and its fix.</p></div>
+    <p>Kubernetes 1.27+, Helm 3.8+ and a GitHub App with Contents and Pull requests set to read and write. Checks and Commit statuses (read) and Workflows (write) are optional, for merging and releasing. Install-time checks name any problem and its fix.</p></div>
   <div class="codebox"><div class="codebar"><span>Store the App's private key</span><button type="button" data-copy="k1">Copy</button></div>
 <pre id="k1">kubectl create namespace taskpod-system
 kubectl -n taskpod-system create secret generic taskpod-github-app \
@@ -196,8 +198,9 @@ kubectl -n taskpod-system create secret generic taskpod-github-app \
   allowedRepos: ["your-org/*"]
 ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secretName: taskpod-tls}}</pre></div>
   <div class="codebox"><div class="codebar"><span>Install the chart</span><button type="button" data-copy="k3">Copy</button></div>
-<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10 \
+<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.13 \
   -n taskpod-system -f my-values.yaml</pre></div>
+  <p class="caption">An ingress without TLS is refused. With Argo CD or <code>helm template</code>, create the secrets yourself and set <code>secrets.existingSecret</code>; see the README.</p>
   <p class="caption">Then save your own token under <b>My token</b>: run <code>claude setup-token</code> on your machine and paste the result. It is encrypted with AES-256-GCM and no page or API returns it.</p>
   <div class="note"><h3>One team per install. One seat per person.</h3>
     <p>Each user signs in with their own Claude seat and saves only their own token. Sharing a token is not allowed, and offering Taskpod as a hosted service to third parties is prohibited by its licence.</p></div>
@@ -205,7 +208,7 @@ ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secr
 
 <section class="band closing" aria-labelledby="h-close"><div class="wrap">
   <h2 id="h-close">A person writes the ticket. A pod does the work. A person reviews the result.</h2>
-  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.10</code>
+  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.13</code>
     <a href="https://github.com/csSTK/taskpod">Source on GitHub</a></div>
 </div></section>
 </main>
