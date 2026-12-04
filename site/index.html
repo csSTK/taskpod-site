@@ -142,7 +142,8 @@
     <div><h3>wavework</h3><p>Runs the repository's own <a href="https://github.com/csSTK/wavework">wavework</a> pipeline: planning, implementer sub-agents and reviews.</p>
       <p>When the request is unclear, the task stops with questions. You answer them on the task page and it runs again.</p></div>
   </div>
-  <div class="note"><h3>Then merge and release, from Taskpod.</h3>
+  <div class="note"><h3>Then revise, merge and release, from Taskpod.</h3>
+    <p>Review the pull request on GitHub as usual. <b>Revise from review</b> on the task page runs the task again on the PR's branch with the review comments of people with write access, plus any instructions you add; the new commits update the same pull request.</p>
     <p>Admins merge a done task's pull request with a merge commit once its checks pass. If it conflicts with its base branch, Claude Code merges the base branch in on the submitter's seat and Taskpod tries once more; it never force-pushes. Repositories listed in <code>git.repoReleases</code> get a release button: fast-forward a release branch, or tag with release notes. Your own release workflow takes it from there.</p></div>
 </div></section>
 
