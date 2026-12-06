@@ -3,6 +3,8 @@ FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 # Pick up Alpine security fixes the base image doesn't have yet (the Trivy scan fails on fixable HIGH/CRITICAL).
 USER root
+# Changes daily in CI (build-arg OS_REFRESH) so the upgrade layer below is not served stale from the build cache.
+ARG OS_REFRESH=unset
 RUN apk upgrade --no-cache
 USER 101
 
