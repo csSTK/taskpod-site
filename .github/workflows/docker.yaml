@@ -25,12 +25,17 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
+      - name: 📅 Date for the OS package refresh
+        id: date
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: 🛠️ Build image for scan
         uses: docker/build-push-action@v7
         with:
           context: .
           load: true
           tags: taskpod-site:scan
+          build-args: OS_REFRESH=${{ steps.date.outputs.today }}
           cache-from: type=gha
 
       - name: 🔍 Scan image with Trivy
@@ -49,5 +54,6 @@ jobs:
           tags: |
             ghcr.io/csstk/taskpod-site:latest
             ghcr.io/csstk/taskpod-site:${{ github.sha }}
+          build-args: OS_REFRESH=${{ steps.date.outputs.today }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
