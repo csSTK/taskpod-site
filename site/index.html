@@ -24,7 +24,7 @@
   <div class="wrap mast">
     <a class="tab" href="#top">Taskpod</a>
     <nav class="anchors" aria-label="Sections">
-      <a href="#how">How it works</a><a href="#play">Playground</a><a href="#pipelines">Pipelines</a><a href="#security">Security</a><a href="#start">Install</a>
+      <a href="#how">How it works</a><a href="#play">Playground</a><a href="#pipelines">Pipelines</a><a href="#team">Features</a><a href="#security">Security</a><a href="#start">Install</a>
       <a href="https://github.com/csSTK/taskpod">GitHub</a>
     </nav>
     <a class="cta" href="#start">Get started</a>
@@ -109,7 +109,7 @@
   <h2 id="h-how">A ticket goes in. A branch and a pull request come out.</h2>
   <p class="lead">Every task gets its own pod, and the pod is deleted when the task ends. Taskpod never pushes to the base branch.</p>
   <div class="stations">
-    <div><h3>Ticket</h3><p>Pick a repository, give a title and a ticket key, paste the ticket text. From the task page or the JSON API.</p></div>
+    <div><h3>Ticket</h3><p>Pick a repository, give a title and a ticket key, paste the ticket text. From the task page, a labelled issue, the CLI or the JSON API.</p></div>
     <div><h3>Orchestrator</h3><p>A FastAPI service with a reconcile loop. It creates one Kubernetes Job per task and streams the log back to the page.</p></div>
     <div><h3>Sandbox pod</h3><p>Clone, <code>claude -p</code>, commit, push a <code>claude/…</code> work branch. HTTPS only, through the egress proxy.</p></div>
     <div><h3>Pull request</h3><p>The orchestrator opens the PR with its GitHub App. Every PR says it came from an automated Claude Code session and needs review.</p></div>
@@ -166,7 +166,22 @@
   </div>
 </section>
 
-<section class="band panel" aria-labelledby="h-limit"><div class="wrap">
+<section class="band panel" id="team" aria-labelledby="h-team"><div class="wrap">
+  <div class="sec-head"><h2 id="h-team">Tasks come from where you already work.</h2>
+    <p>Submit from the task page, a label on an issue, a terminal or a script. Taskpod keeps the team posted and revises on request.</p></div>
+  <div class="cols">
+    <div><h3>Issues and Jira</h3><p>Add the label <code>taskpod</code> to an open GitHub issue, or to a Jira Cloud issue, and a task starts within a minute, as the person who linked their account, on their own token. The pull request closes or links the issue.</p></div>
+    <div><h3>Command line and API</h3><p><code>taskpod submit your-org/app -m "…" --wait</code>, then <code>taskpod logs -f</code>. API tokens from <b>My token</b> serve the CLI and your scripts.</p></div>
+    <div><h3>Templates and batches</h3><p>Save tasks you run often as templates and share them with the team. Run the same task in up to 20 repositories at once, each with its own pull request.</p></div>
+  </div>
+  <div class="cols">
+    <div><h3>Revisions on request</h3><p>If you opt in, a reviewer's <b>Request changes</b>, a <code>/taskpod revise</code> comment or failing checks start a revision on the same pull request, a few times per task at most.</p></div>
+    <div><h3>Notifications</h3><p>Desktop notifications, or a webhook for Slack, Mattermost, Discord or ntfy: pull request opened, task failed, answers needed, paused at the plan limit, merged.</p></div>
+    <div><h3>Dashboard</h3><p>Tasks, pull requests, merge rate, time to PR and to merge, cost per repository and per week, and why tasks failed, over 7, 30 or 90 days.</p></div>
+  </div>
+</div></section>
+
+<section class="band wrap" aria-labelledby="h-limit">
   <div class="sec-head"><h2 id="h-limit">Hit your plan limit? It waits, then carries on.</h2>
     <p>Tasks run on your own Claude seat, so they meet your own usage limits.</p></div>
   <div class="cols">
@@ -174,9 +189,10 @@
     <div><h3>Start now, or cancel</h3><p><b>Start now</b> runs it earlier. <b>Cancel task</b> drops it.</p></div>
     <div><h3>Bounded retries</h3><p>A task resumes up to <code>sandbox.planLimitMaxResumes</code> times (6 by default). Set it to 0 to fail at once.</p></div>
   </div>
-</div></section>
+  <p class="caption">Save up to three more Claude accounts under <b>My token</b>, and a run that hits the limit continues on the next one at once. Tasks only pause when all of them are at their limit.</p>
+</section>
 
-<section class="band wrap" id="security" aria-labelledby="h-sec">
+<section class="band panel" id="security" aria-labelledby="h-sec"><div class="wrap">
   <div class="sec-head"><h2 id="h-sec">The agent gets a sandbox, not your cluster.</h2>
     <p>Every boundary below is checked at install and again by the orchestrator's preflight. Results appear on the Admin page.</p></div>
   <div class="cols">
@@ -186,28 +202,26 @@
   </div>
   <div class="note"><h3>What it does not protect</h3>
     <p>The agent can read its own environment, so it can see the submitter's Claude token and the Git token while the task runs. The allowlist does not stop an agent that follows injected instructions (from an issue, a file in the repository, a fetched page) from sending them out: the allowed hosts accept data from anyone, for example a gist on <code>api.github.com</code>. Treat the Claude token as readable by anyone who can put text in front of the agent, revoke it if a task behaved suspiciously, and only let Taskpod work on repositories and inputs you trust. The Git token is narrower: one repository, <code>contents: write</code>, gone within an hour. The wavework pipeline pushes from inside the sandbox, so the Git token is always there.</p></div>
-</section>
+</div></section>
 
-<section class="band panel" id="start" aria-labelledby="h-start"><div class="wrap">
+<section class="band wrap" id="start" aria-labelledby="h-start">
   <div class="sec-head"><h2 id="h-start">Running on your cluster in three steps.</h2>
-    <p>Kubernetes 1.27+, Helm 3.8+ and a GitHub App with Contents and Pull requests set to read and write. Checks and Commit statuses (read) and Workflows (write) are optional, for merging and releasing. Install-time checks name any problem and its fix.</p></div>
-  <div class="codebox"><div class="codebar"><span>Store the App's private key</span><button type="button" data-copy="k1">Copy</button></div>
-<pre id="k1">kubectl create namespace taskpod-system
-kubectl -n taskpod-system create secret generic taskpod-github-app \
-  --from-file=private-key=app.pem</pre></div>
-  <div class="codebox"><div class="codebar"><span>my-values.yaml</span><button type="button" data-copy="k2">Copy</button></div>
-<pre id="k2">git:
-  githubApp: {appId: "123456", privateKeySecretRef: taskpod-github-app}
+    <p>Kubernetes 1.27+ and Helm 3.8+ (Helm 4 works too). Taskpod creates its own GitHub App for you. Install-time checks name any problem and its fix.</p></div>
+  <div class="codebox"><div class="codebar"><span>1 · my-values.yaml</span><button type="button" data-copy="k1">Copy</button></div>
+<pre id="k1">git:
   allowedRepos: ["your-org/*"]
 ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secretName: taskpod-tls}}</pre></div>
-  <div class="codebox"><div class="codebar"><span>Install the chart</span><button type="button" data-copy="k3">Copy</button></div>
-<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.2.12 \
-  -n taskpod-system -f my-values.yaml</pre></div>
-  <p class="caption">An ingress without TLS is refused. With Argo CD or <code>helm template</code>, create the secrets yourself and set <code>secrets.existingSecret</code>; see the README.</p>
-  <p class="caption">Then save your own token under <b>My token</b>: run <code>claude setup-token</code> on your machine and paste the result. It is encrypted with AES-256-GCM and no page or API returns it.</p>
+  <div class="codebox"><div class="codebar"><span>2 · Install the chart</span><button type="button" data-copy="k2">Copy</button></div>
+<pre id="k2">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.2.12 \
+  -n taskpod-system --create-namespace -f my-values.yaml</pre></div>
+  <p class="caption"><b>3 · Create the GitHub App.</b> Log in as <code>admin</code> (Helm prints how to read the password), open <b>Admin → GitHub App</b> and choose <b>Create GitHub App</b>. Install it on a repository, save your own token under <b>My token</b> (run <code>claude setup-token</code> on your machine and paste the result; it is encrypted with AES-256-GCM and no page or API returns it), and submit a task. A checklist on the Tasks page walks you through it.</p>
+  <p class="caption">An ingress without TLS is refused. To use an App you already have, set <code>git.githubApp</code>. With Argo CD or <code>helm template</code>, create the secrets yourself and set <code>secrets.existingSecret</code>; see the README.</p>
+  <div class="codebox"><div class="codebar"><span>Or try it locally first, on kind</span><button type="button" data-copy="k3">Copy</button></div>
+<pre id="k3">git clone https://github.com/csSTK/taskpod && cd taskpod
+scripts/quickstart.sh --repos 'your-github-user/*'</pre></div>
   <div class="note"><h3>One team per install. One seat per person.</h3>
-    <p>Each user signs in with their own Claude seat and saves only their own token. Sharing a token is not allowed, and offering Taskpod as a hosted service to third parties is prohibited by its licence.</p></div>
-</div></section>
+    <p>Each user signs in with their own Claude seat and saves only their own token. Sharing a token is not allowed, and offering Taskpod as a hosted service to third parties is prohibited by its licence. Local accounts can turn on two-factor authentication; with OIDC, your identity provider handles it.</p></div>
+</section>
 
 <section class="band closing" aria-labelledby="h-close"><div class="wrap">
   <h2 id="h-close">A person writes the ticket. A pod does the work. A person reviews the result.</h2>
@@ -218,7 +232,7 @@ ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secr
 
 <footer><div class="wrap">
   <span>Taskpod · <a href="https://github.com/csSTK/taskpod/blob/main/LICENSE">Elastic License 2.0</a></span>
-  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#play">Playground</a><a href="#security">Security</a><a href="https://github.com/csSTK/taskpod">GitHub</a></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#play">Playground</a><a href="#team">Features</a><a href="#security">Security</a><a href="https://github.com/csSTK/taskpod">GitHub</a></nav>
 </div></footer>
 
 <script src="assets/site.js"></script>
