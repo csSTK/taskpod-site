@@ -135,12 +135,14 @@
 </section>
 
 <section class="band panel" id="pipelines" aria-labelledby="h-pipe"><div class="wrap">
-  <div class="sec-head"><h2 id="h-pipe">Two ways to run. One kind of result.</h2>
-    <p>Choose per repository with <code>git.repoPipelines</code>. Both end in a pull request.</p></div>
-  <div class="cols two">
+  <div class="sec-head"><h2 id="h-pipe">Three ways to run. One kind of result.</h2>
+    <p>Choose per repository with <code>git.repoPipelines</code>. All of them end in a pull request.</p></div>
+  <div class="cols">
     <div><h3>plain</h3><p>A single <code>claude -p</code> session. Clone, work, commit, push. The default, and the right fit for a well-written ticket.</p></div>
     <div><h3>wavework</h3><p>Runs the repository's own <a href="https://github.com/csSTK/wavework">wavework</a> pipeline: planning, implementer sub-agents and reviews.</p>
       <p>When the request is unclear, the task stops with questions. You answer them on the task page and it runs again.</p></div>
+    <div><h3>your factory</h3><p>Install another factory as a package: a manifest of steps, slash commands run in order, and an optional script, in a runner image or inline in the Helm values.</p>
+      <p>Taskpod keeps the hard parts: questions, partial work, plan limits, the push and the pull request. An <code>example</code> factory ships with the runner. <a href="https://github.com/csSTK/taskpod/blob/main/docs/factories.md">How to write one</a>.</p></div>
   </div>
   <div class="note"><h3>Then revise, merge and release, from Taskpod.</h3>
     <p>Review the pull request on GitHub as usual. <b>Revise from review</b> on the task page runs the task again on the PR's branch with the review comments of people with write access, plus any instructions you add; the new commits update the same pull request.</p>
@@ -199,7 +201,7 @@ kubectl -n taskpod-system create secret generic taskpod-github-app \
   allowedRepos: ["your-org/*"]
 ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secretName: taskpod-tls}}</pre></div>
   <div class="codebox"><div class="codebar"><span>Install the chart</span><button type="button" data-copy="k3">Copy</button></div>
-<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.13 \
+<pre id="k3">helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.2.12 \
   -n taskpod-system -f my-values.yaml</pre></div>
   <p class="caption">An ingress without TLS is refused. With Argo CD or <code>helm template</code>, create the secrets yourself and set <code>secrets.existingSecret</code>; see the README.</p>
   <p class="caption">Then save your own token under <b>My token</b>: run <code>claude setup-token</code> on your machine and paste the result. It is encrypted with AES-256-GCM and no page or API returns it.</p>
@@ -209,7 +211,7 @@ ingress: {enabled: true, host: taskpod.example.com, className: nginx, tls: {secr
 
 <section class="band closing" aria-labelledby="h-close"><div class="wrap">
   <h2 id="h-close">A person writes the ticket. A pod does the work. A person reviews the result.</h2>
-  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.1.13</code>
+  <div class="cmd"><code>helm install taskpod oci://ghcr.io/csstk/charts/taskpod --version 0.2.12</code>
     <a href="https://github.com/csSTK/taskpod">Source on GitHub</a></div>
 </div></section>
 </main>
