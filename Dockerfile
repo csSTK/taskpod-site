@@ -1,5 +1,5 @@
 # Static site served by nginx as a non-root user on port 8080.
-FROM nginxinc/nginx-unprivileged:1.31-alpine
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine
 
 # Pick up Alpine security fixes the base image doesn't have yet (the Trivy scan fails on fixable HIGH/CRITICAL).
 USER root
